@@ -12,26 +12,21 @@ from pathlib import Path
 from collections import defaultdict
 from ultralytics import YOLO
 
-# =========================================================
-# CONFIG
-# =========================================================
 
-os.environ["CUDA_VISIBLE_DEVICES"] = ""  # Отключаем CUDA, если инференс идет на CPU
-DEVICE = 0 if torch.cuda.is_available() else "cpu"
+DEVICE = "mps" if torch.backends.mps.is_available() else ("cuda:0" if torch.cuda.is_available() else "cpu")
+print(f"[DEVICE] Using device: {DEVICE}")
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DB_PATH = BASE_DIR / "traffic.db"
 WEIGHTS_PATH = BASE_DIR / "models" / "weight" / "best2.pt"
 
-# Идеальная высота для вашей камеры (чуть выше пешеходного перехода)
-LINE_Y = 220  
 
-FRAME_SKIP = 3   # Экономия CPU (обрабатываем каждый 3-й кадр)
-FPS_LIMIT = 10   # Ограничение FPS для устранения лагов
+DEFAULT_LINE_Y = 220
 
-# =========================================================
-# THREAD-SAFE GLOBAL STATE
-# =========================================================
+FRAME_SKIP = 1   # Обрабатываем каждый кадр
+FPS_LIMIT = 25   # Целевой FPS
+CONF_THRESHOLD = 0.25
+
 
 _model = None
 track_history = defaultdict(list)
@@ -41,11 +36,10 @@ last_saved_count = 0
 
 frame_queue = queue.Queue(maxsize=2)  # Защита от переполнения памяти
 worker_running = False
+worker_thread = None
 state_lock = threading.Lock()
+last_frame_time = 0
 
-# =========================================================
-# UTILITIES
-# =========================================================
 
 def load_model():
     print(f"[YOLO] Загрузка модели: {WEIGHTS_PATH}")
@@ -60,46 +54,59 @@ def get_model():
 def open_video_source(source):
     if isinstance(source, str) and ("youtube.com" in source or "youtu.be" in source):
         import yt_dlp
-        print("[YT-DLP] Запрос экономичного потока с YouTube (720p)...")
-        ydl_opts = {"quiet": True, "format": "best[height<=720]/worst"}
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(source, download=False)
-            source = info["url"]
+        print(f"[YT-DLP] Запрос потока с YouTube: {source}")
+        ydl_opts = {
+            "quiet": True, 
+            "format": "best[height<=720]/worst",
+            "socket_timeout": 30,
+            "retries": 3,
+            "js_runtimes": {"deno": {}},
+            "cookiefile": str(BASE_DIR / "youtube_cookies.txt"),
+        }
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(source, download=False)
+                source = info["url"]
+                print(f"[YT-DLP] URL получен успешно")
+        except Exception as e:
+            print(f"[YT-DLP ERROR] {e}")
+            raise
 
+    print(f"[OPENCV] Открываю источник: {source[:50]}...")
     os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = "timeout;3000000" 
     cap = cv2.VideoCapture(source, cv2.CAP_FFMPEG)
     cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    
+    if not cap.isOpened():
+        print("[OPENCV ERROR] Не удалось открыть источник!")
+    else:
+        print("[OPENCV] Источник открыт успешно!")
+    
     return cap
 
 def save_traffic_log(camera_id: int, cars_count: int):
     """Прямая безопасная запись логов в вашу базу данных PostgreSQL."""
     import psycopg2
     try:
-        # 1. Получаем текущее время в формате, который ожидает колонка 'timestamp without time zone'
         current_datetime = datetime.now()
         current_datetime_str = current_datetime.strftime("%Y-%m-%d %H:%M:%S")
         
         print(f"[POSTGRES TRY] Попытка записи. Время: {current_datetime_str}, Машин: {cars_count}")
 
-        # 2. Подключаемся напрямую к вашей БД PostgreSQL
-        # Используем те же параметры, что указаны в DATABASE_URL
         conn = psycopg2.connect(
-            dbname="smart_city_db",
-            user="postgres",
-            password="root",
+            dbname="human_monitor_db",
+            user="sardor",
+            password="",
             host="localhost",
-            port="5432"
+            port="5433"
         )
         cur = conn.cursor()
 
-        # 3. Записываем данные. Имена таблиц в PostgreSQL чувствительны к регистру, 
-        # поэтому пишем 'traffic_logs' строго строчными буквами, как в вашей схеме.
         cur.execute("""
             INSERT INTO traffic_logs (camera_id, timestamp, cars_count)
             VALUES (%s, %s, %s)
         """, (camera_id, current_datetime, cars_count))
 
-        # 4. Фиксируем транзакцию
         conn.commit()
         cur.close()
         conn.close()
@@ -107,9 +114,6 @@ def save_traffic_log(camera_id: int, cars_count: int):
 
     except Exception as e:
         print("[POSTGRES ERROR] Ошибка записи в базу данных PostgreSQL:", e)
-
-    except Exception as e:
-        print("[DB ERROR] Ошибка записи типа данных TIMESTAMP:", e)
 
 def frame_to_base64(frame, quality=70):
     _, buffer = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
@@ -123,25 +127,36 @@ def crossed(prev_y, curr_y, line_y):
 # CORE COMPUTER VISION ENGINE
 # =========================================================
 
-def detect_objects(frame, camera_id=1, conf_threshold=0.15):
+def detect_objects(frame, camera_id=1, conf_threshold=0.15, line_y=None, frame_id=0):
     global car_counter
+
+    if line_y is None:
+        line_y = DEFAULT_LINE_Y
 
     model = get_model()
     results = model.track(
         source=frame, persist=True, conf=conf_threshold,
-        imgsz=480, device=DEVICE, verbose=False, tracker="bytetrack.yaml"
+        imgsz=480, device=DEVICE, verbose=False
     )[0]
 
     annotated = frame.copy()
     detections = []
     
     height, width, _ = frame.shape
-    cv2.line(annotated, (0, LINE_Y), (width, LINE_Y), (255, 255, 0), 3)
+    cv2.line(annotated, (0, line_y), (width, line_y), (255, 255, 0), 3)
 
     if results.boxes is None or len(results.boxes) == 0:
         cv2.putText(annotated, f"Total Vehicles Crossed: {car_counter}", (30, 50),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
         return annotated, detections, 0
+
+    boxes_count = len(results.boxes)
+    if frame_id > 0 and frame_id % 30 == 0:
+        class_set = set()
+        for b in results.boxes:
+            if b.cls is not None and len(b.cls) > 0:
+                class_set.add(model.names[int(b.cls[0])])
+        print(f"[DETECT] Frame #{frame_id}: {boxes_count} boxes, classes={class_set}")
 
     for box in results.boxes:
         if box.id is None:
@@ -151,10 +166,17 @@ def detect_objects(frame, camera_id=1, conf_threshold=0.15):
         conf = float(box.conf[0])
         class_name = model.names[cls_id]
 
+        if class_name != "vehicle":
+            continue
+
         x1, y1, x2, y2 = map(int, box.xyxy[0])
         cx = (x1 + x2) // 2
         cy = (y1 + y2) // 2
         track_id = int(box.id[0])
+
+        bbox_area = (x2 - x1) * (y2 - y1)
+        if bbox_area < 2000:
+            continue
 
         with state_lock:
             track_history[track_id].append((cx, cy))
@@ -166,7 +188,7 @@ def detect_objects(frame, camera_id=1, conf_threshold=0.15):
                 curr = track_history[track_id][1]
 
                 if track_id not in counted_ids:
-                    if crossed(prev[1], curr[1], LINE_Y):
+                    if crossed(prev[1], curr[1], line_y):
                         car_counter += 1
                         counted_ids.add(track_id)
                         
@@ -194,14 +216,23 @@ def detect_objects(frame, camera_id=1, conf_threshold=0.15):
 # ИСПРАВЛЕННЫЙ ВОРКЕР (Очищен от багов со счетчиком)
 # =========================================================
 
-def _video_processing_worker(source, camera_id, conf_threshold):
-    global worker_running
+def _video_processing_worker(source, camera_id, conf_threshold, line_y=None):
+    global worker_running, last_frame_time
     print("[THREAD-WORKER] Фоновый движок успешно запущен.")
+    print(f"[THREAD-WORKER] Source: {source}")
     
     while worker_running:
         cap = None
         try:
+            print("[THREAD-WORKER] Открываю видео источник...")
             cap = open_video_source(source)
+            
+            if not cap.isOpened():
+                print("[THREAD-WORKER ERROR] Не удалось открыть источник!")
+                time.sleep(3)
+                continue
+                
+            print("[THREAD-WORKER] Источник открыт успешно!")
             frame_id = 0
             
             while worker_running:
@@ -214,8 +245,13 @@ def _video_processing_worker(source, camera_id, conf_threshold):
                 if frame_id % FRAME_SKIP != 0:
                     continue
 
-                # Передаем camera_id внутрь детектора
-                annotated, detections, vehicle_count = detect_objects(frame, camera_id, conf_threshold)
+                if frame_id % 30 == 0:
+                    print(f"[THREAD-WORKER] Обработан кадр #{frame_id}")
+
+                frame_start = time.time()
+
+                # Передаем camera_id и line_y внутрь детектора
+                annotated, detections, vehicle_count = detect_objects(frame, camera_id, conf_threshold, line_y, frame_id)
 
                 packet = {
                     "frame_b64": frame_to_base64(annotated),
@@ -224,6 +260,8 @@ def _video_processing_worker(source, camera_id, conf_threshold):
                     "current_frame_vehicles": vehicle_count,
                     "fps": FPS_LIMIT
                 }
+                
+                last_frame_time = time.time()
 
                 if frame_queue.full():
                     try:
@@ -232,15 +270,22 @@ def _video_processing_worker(source, camera_id, conf_threshold):
                         pass
                         
                 frame_queue.put(packet)
-                time.sleep(1 / FPS_LIMIT)
+
+                elapsed = time.time() - frame_start
+                sleep_time = (1.0 / FPS_LIMIT) - elapsed
+                if sleep_time > 0:
+                    time.sleep(sleep_time)
                 
         except Exception as e:
             print(f"[THREAD-WORKER ERROR]: {e}")
+            import traceback
+            traceback.print_exc()
             time.sleep(3)
         finally:
             if cap:
                 cap.release()
                 
+    worker_running = False
     print("[THREAD-WORKER] Фоновый движок полностью остановлен.")
 
 
@@ -248,14 +293,21 @@ def _video_processing_worker(source, camera_id, conf_threshold):
 # БЕЗОПАСНЫЙ СИНГЛТОН-ИНТЕРФЕЙС СТРИМА (stream_frames)
 # =========================================================
 
-def stream_frames(source, camera_id=1, conf_threshold=None):
-    global worker_running
+def stream_frames(source, camera_id=1, conf_threshold=None, line_y=None):
+    global worker_running, worker_thread, last_frame_time
     if conf_threshold is None:
         conf_threshold = CONF_THRESHOLD
 
-    # ПРОВЕРКА: Если поток уже запущен, НЕ создаем дубликат!
-    # Просто очищаем старую очередь и подлючаемся к существующему конвейеру данных.
-    if not worker_running:
+    # Проверяем нужно ли перезапустить поток
+    need_restart = False
+    
+    if worker_thread is not None and not worker_thread.is_alive():
+        print("[STREAM] Предыдущий поток умер. Перезапуск...")
+        worker_running = False
+        need_restart = True
+    
+    if not worker_running or need_restart:
+        # Очищаем старую очередь
         while not frame_queue.empty():
             try:
                 frame_queue.get_nowait()
@@ -263,24 +315,28 @@ def stream_frames(source, camera_id=1, conf_threshold=None):
                 break
 
         worker_running = True
+        last_frame_time = time.time()
         worker_thread = threading.Thread(
             target=_video_processing_worker,
-            args=(source, camera_id, conf_threshold),
+            args=(source, camera_id, conf_threshold, line_y),
             daemon=True
         )
         worker_thread.start()
+        print(f"[STREAM] Запущен новый поток обработки. Line Y: {line_y}")
     else:
-        print("[STREAM] Подключение к уже запущенному фоновому потоку обработки.")
+        print("[STREAM] Подключение к уже запущенному фоновому потоку.")
 
     try:
         while worker_running:
             try:
-                packet = frame_queue.get(timeout=0.2)
+                packet = frame_queue.get(timeout=5)
                 yield packet
             except queue.Empty:
+                # Проверяем жив ли поток
+                if worker_thread and not worker_thread.is_alive():
+                    print("[STREAM] Поток умер во время работы. Выход.")
+                    worker_running = False
+                    break
                 continue
     finally:
-        # ВНИМАНИЕ: Убираем здесь worker_running = False!
-        # Поток должен продолжать жить в фоне, даже если один из пользователей закрыл вкладку браузера.
-        # Таким образом, детекция и запись в БД не прервутся ни на секунду.
         pass

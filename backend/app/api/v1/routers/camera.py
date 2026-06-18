@@ -74,6 +74,7 @@ def create_camera(
     status: CameraStatus = Form(CameraStatus.ACTIVE),
     video_url: str = Form(None),
     video_file: UploadFile = File(None),
+    line_y: int = Form(220),
     db: Session = Depends(get_db)
 ):
     saved_video = None
@@ -89,7 +90,8 @@ def create_camera(
         location_id=location_id,
         status=status,
         video_url=video_url,
-        video_file=saved_video
+        video_file=saved_video,
+        line_y=line_y
     )
 
     db.add(camera)

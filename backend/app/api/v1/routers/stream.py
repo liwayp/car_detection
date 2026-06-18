@@ -35,6 +35,7 @@ async def camera_stream(
         return
 
     video_source = camera.video_url or camera.video_file
+    line_y = camera.line_y or 220
 
     if not video_source:
         await websocket.send_json({
@@ -45,6 +46,7 @@ async def camera_stream(
 
     print(f"[WS] Camera {camera_id} connected")
     print(f"[WS] Source: {video_source}")
+    print(f"[WS] Line Y: {line_y}")
 
     loop = asyncio.get_running_loop()
 
@@ -62,7 +64,9 @@ async def camera_stream(
 
             for frame_data in stream_frames(
                 video_source,
-                conf_threshold=0.15,
+                camera_id=camera_id,
+                conf_threshold=0.25,
+                line_y=line_y,
             ):
 
                 if stop_event.is_set():
@@ -110,10 +114,18 @@ async def camera_stream(
 
         while True:
 
-            frame_data = await asyncio.wait_for(
-                frame_queue.get(),
-                timeout=30
-            )
+            try:
+                frame_data = await asyncio.wait_for(
+                    frame_queue.get(),
+                    timeout=30
+                )
+            except asyncio.TimeoutError:
+                print("[WS] No data from stream for 30s, sending keepalive...")
+                try:
+                    await websocket.send_json({"status": "waiting"})
+                except WebSocketDisconnect:
+                    break
+                continue
 
             if frame_data is None:
                 print("[WS] Stream ended")

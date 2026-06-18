@@ -17,609 +17,807 @@ API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 # ─────────────────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="ASSBI · Surveillance Ops",
+    page_title="ASSBI · Surveillance Intelligence",
     layout="wide",
-    page_icon="⬡",
+    page_icon="🎯",
     initial_sidebar_state="expanded"
 )
 
-st_autorefresh(interval=5000, key="refresh")
+st_autorefresh(interval=10000, key="refresh")
 
 # ─────────────────────────────────────────────────────────
-# DESIGN SYSTEM — Premium Business Intelligence
-# Aesthetic: Refined dark · Geist + DM Serif · Zinc palette
+# DESIGN SYSTEM — Modern Glassmorphism UI
 # ─────────────────────────────────────────────────────────
 
 st.markdown("""
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 
 :root {
-  --bg:          #0c0c0e;
-  --surface:     #111115;
-  --surface-2:   #18181d;
-  --surface-3:   #1e1e25;
-  --border:      rgba(255,255,255,0.06);
-  --border-2:    rgba(255,255,255,0.10);
-  --border-3:    rgba(255,255,255,0.16);
-  --text-1:      #fafafa;
-  --text-2:      #a1a1aa;
-  --text-3:      #52525b;
-  --accent:      #6ee7b7;
-  --accent-2:    #34d399;
-  --accent-dim:  rgba(110,231,183,0.08);
-  --accent-glow: rgba(110,231,183,0.15);
-  --blue:        #93c5fd;
-  --blue-dim:    rgba(147,197,253,0.08);
-  --amber:       #fbbf24;
-  --amber-dim:   rgba(251,191,36,0.08);
-  --red:         #f87171;
-  --red-dim:     rgba(248,113,113,0.08);
-  --radius:      10px;
-  --radius-lg:   14px;
-  --radius-xl:   18px;
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-tertiary: #1a1a25;
+  --bg-card: rgba(18, 18, 26, 0.6);
+  --bg-card-hover: rgba(26, 26, 37, 0.8);
+  
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-medium: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  
+  --text-primary: #ffffff;
+  --text-secondary: #b4b4c0;
+  --text-tertiary: #6b6b7b;
+  --text-muted: #4a4a5a;
+  
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #a78bfa;
+  --accent-tertiary: #c4b5fd;
+  --accent-glow: rgba(139, 92, 246, 0.15);
+  --accent-glow-strong: rgba(139, 92, 246, 0.3);
+  
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.1);
+  --success-border: rgba(16, 185, 129, 0.2);
+  
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.1);
+  --warning-border: rgba(245, 158, 11, 0.2);
+  
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+  --danger-border: rgba(239, 68, 68, 0.2);
+  
+  --info: #3b82f6;
+  --info-bg: rgba(59, 130, 246, 0.1);
+  --info-border: rgba(59, 130, 246, 0.2);
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 40px var(--accent-glow);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
 
 html, body, [class*="css"], .stApp {
-  font-family: 'DM Sans', sans-serif !important;
-  background: var(--bg) !important;
-  color: var(--text-1) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar { width: 3px; }
+/* Animated background gradient */
+.stApp::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+::-webkit-scrollbar-thumb { 
+  background: var(--border-medium); 
+  border-radius: 3px; 
+  transition: background 0.2s;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
 /* ════════════════════════════════════════
-   SIDEBAR
+   SIDEBAR — Premium Navigation
 ════════════════════════════════════════ */
+
 section[data-testid="stSidebar"] {
-  background: var(--surface) !important;
-  border-right: 1px solid var(--border) !important;
-  min-width: 240px !important;
-  max-width: 240px !important;
+  background: var(--bg-secondary) !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
   padding-top: 0 !important;
+  backdrop-filter: blur(20px);
 }
+
 section[data-testid="stSidebar"] > div {
-  background: var(--surface) !important;
+  background: var(--bg-secondary) !important;
   padding-top: 0 !important;
 }
 
-.sb-top {
-  padding: 28px 20px 20px;
-  border-bottom: 1px solid var(--border);
+/* Logo & Brand */
+.sb-header {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
 }
-.sb-logo {
+
+.sb-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  margin-bottom: 6px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
-.sb-logo-icon {
-  width: 34px;
-  height: 34px;
-  background: linear-gradient(135deg, var(--accent) 0%, #10b981 100%);
-  border-radius: 9px;
+
+.sb-logo {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--info) 100%);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  color: #052e16;
+  font-size: 18px;
   font-weight: 700;
+  color: white;
+  box-shadow: var(--shadow-glow);
   flex-shrink: 0;
-  box-shadow: 0 0 20px var(--accent-glow);
 }
-.sb-logo-text {
-  font-family: 'DM Serif Display', serif;
-  font-size: 19px;
-  color: var(--text-1);
-  letter-spacing: -0.01em;
+
+.sb-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
   line-height: 1;
 }
-.sb-logo-sub {
+
+.sb-subtitle {
   font-size: 10px;
-  color: var(--text-3);
-  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 400;
+  font-weight: 500;
+  margin-top: 4px;
 }
-.sb-pulse {
+
+/* Status indicator */
+.sb-status {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 14px;
-  padding: 7px 12px;
-  background: rgba(110,231,183,0.06);
-  border: 1px solid rgba(110,231,183,0.15);
-  border-radius: 8px;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-sm);
 }
-.sb-pulse-dot {
-  width: 6px;
-  height: 6px;
+
+.sb-status-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--success);
   animation: pulse 2s ease-in-out infinite;
   flex-shrink: 0;
 }
+
 @keyframes pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(110,231,183,0.4); }
-  50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(110,231,183,0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
 }
-.sb-pulse-text {
-  font-size: 10.5px;
-  color: var(--accent);
+
+.sb-status-text {
+  font-size: 11px;
+  color: var(--success);
   font-weight: 500;
-  letter-spacing: 0.02em;
 }
 
-.sb-nav-label {
-  font-size: 9px;
+/* Navigation */
+.sb-nav-section {
+  font-size: 10px;
   font-weight: 600;
-  color: var(--text-3);
-  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 20px 20px 6px;
-}
-.sb-footer {
-  padding: 16px 20px;
-  border-top: 1px solid var(--border);
-  margin-top: 8px;
-}
-.sb-endpoint {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  color: var(--text-3);
-  word-break: break-all;
+  padding: 16px 20px 8px;
 }
 
-section[data-testid="stSidebar"] .stRadio > label { display: none !important; }
-section[data-testid="stSidebar"] .stRadio input[type="radio"] { display: none !important; }
-section[data-testid="stSidebar"] .stRadio [data-baseweb="radio"] > div:first-child { display: none !important; }
-section[data-testid="stSidebar"] .stRadio svg { display: none !important; }
-
-section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] {
+/* Custom radio buttons for navigation */
+section[data-testid="stSidebar"] .stRadio > div {
+  padding: 0 12px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 4px 12px;
+  gap: 2px;
 }
+
 section[data-testid="stSidebar"] .stRadio label {
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 13.5px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
   font-weight: 400 !important;
-  letter-spacing: -0.01em !important;
-  text-transform: none !important;
-  color: var(--text-2) !important;
-  padding: 9px 12px !important;
-  border-radius: 8px !important;
+  color: var(--text-secondary) !important;
+  padding: 10px 12px !important;
+  border-radius: var(--radius-sm) !important;
   margin: 0 !important;
-  border: none !important;
+  border: 1px solid transparent !important;
   cursor: pointer !important;
   display: flex !important;
   align-items: center !important;
-  transition: color 0.12s, background 0.12s !important;
+  gap: 10px !important;
+  transition: all 0.15s ease !important;
 }
+
 section[data-testid="stSidebar"] .stRadio label:hover {
-  color: var(--text-1) !important;
-  background: var(--surface-2) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-tertiary) !important;
+  border-color: var(--border-subtle) !important;
 }
-section[data-testid="stSidebar"] .stRadio [aria-checked="true"] label,
-section[data-testid="stSidebar"] .stRadio label:has(+ [aria-checked="true"]) {
-  color: var(--accent) !important;
-  background: var(--accent-dim) !important;
+
+section[data-testid="stSidebar"] .stRadio [aria-checked="true"] label {
+  color: var(--accent-primary) !important;
+  background: var(--accent-glow) !important;
+  border-color: var(--accent-glow-strong) !important;
   font-weight: 500 !important;
+}
+
+/* Hide default radio elements */
+section[data-testid="stSidebar"] .stRadio > label { display: none !important; }
+section[data-testid="stSidebar"] .stRadio input[type="radio"] { display: none !important; }
+section[data-testid="stSidebar"] .stRadio svg { display: none !important; }
+
+/* Sidebar footer */
+.sb-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 12px;
+}
+
+.sb-endpoint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  word-break: break-all;
+  padding: 8px 10px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
 }
 
 /* ════════════════════════════════════════
    TOP BAR
 ════════════════════════════════════════ */
+
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 2px 22px;
-  border-bottom: 1px solid var(--border);
+  padding: 20px 4px 24px;
   margin-bottom: 28px;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
 }
-.topbar-left { display: flex; flex-direction: column; gap: 2px; }
+
+.topbar-left { display: flex; flex-direction: column; gap: 4px; }
+
 .topbar-page {
-  font-family: 'DM Serif Display', serif;
-  font-size: 22px;
-  color: var(--text-1);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   line-height: 1;
 }
+
 .topbar-desc {
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 300;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  font-weight: 400;
 }
+
 .topbar-right { display: flex; align-items: center; gap: 10px; }
+
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.01em;
-  border: 1px solid var(--border-2);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-family: 'DM Mono', monospace;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
 }
+
 .chip-live {
-  background: rgba(110,231,183,0.07);
-  border-color: rgba(110,231,183,0.2);
-  color: var(--accent);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
 }
+
 .chip-live::before {
   content: '';
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--success);
   animation: pulse 2s ease-in-out infinite;
 }
 
 /* ════════════════════════════════════════
    KPI CARDS
 ════════════════════════════════════════ */
+
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
   margin-bottom: 28px;
 }
+
 .kpi {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 22px 22px 20px;
+  padding: 24px;
   position: relative;
   overflow: hidden;
-  transition: border-color 0.2s;
+  transition: all 0.2s ease;
 }
-.kpi:hover { border-color: var(--border-2); }
-.kpi-top {
+
+.kpi:hover { 
+  border-color: var(--border-medium);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
 }
+
 .kpi-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  border: 1px solid var(--border-2);
-  background: var(--surface-2);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 20px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-tertiary);
 }
+
 .kpi-badge {
   font-size: 10px;
-  font-weight: 500;
-  padding: 3px 8px;
+  font-weight: 600;
+  padding: 4px 10px;
   border-radius: 6px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
-.kpi-badge-green { background: rgba(110,231,183,0.1); color: var(--accent); border: 1px solid rgba(110,231,183,0.2); }
-.kpi-badge-blue  { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(147,197,253,0.2); }
-.kpi-badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
 
-.kpi-num {
-  font-family: 'DM Serif Display', serif;
-  font-size: 40px;
-  color: var(--text-1);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin-bottom: 5px;
+.kpi-badge-success { 
+  background: var(--success-bg); 
+  color: var(--success); 
+  border: 1px solid var(--success-border); 
 }
+
+.kpi-badge-info { 
+  background: var(--info-bg); 
+  color: var(--info); 
+  border: 1px solid var(--info-border); 
+}
+
+.kpi-badge-warning { 
+  background: var(--warning-bg); 
+  color: var(--warning); 
+  border: 1px solid var(--warning-border); 
+}
+
+.kpi-value {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
 .kpi-label {
-  font-size: 12px;
-  color: var(--text-3);
+  font-size: 13px;
+  color: var(--text-tertiary);
   font-weight: 400;
 }
+
 .kpi-glow {
   position: absolute;
-  bottom: -20px;
-  right: -20px;
-  width: 80px;
-  height: 80px;
+  bottom: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  opacity: 0.04;
-  filter: blur(20px);
+  opacity: 0.08;
+  filter: blur(30px);
 }
 
 /* ════════════════════════════════════════
    SECTION HEADERS
 ════════════════════════════════════════ */
-.sec {
+
+.section-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 32px 0 14px;
+  gap: 12px;
+  margin: 32px 0 16px;
 }
-.sec-title {
-  font-size: 11px;
+
+.section-title {
+  font-size: 12px;
   font-weight: 600;
-  color: var(--text-3);
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
-.sec-line {
+
+.section-line {
   flex: 1;
   height: 1px;
-  background: var(--border);
+  background: var(--border-subtle);
 }
 
 /* ════════════════════════════════════════
-   CARDS (generic)
+   CARDS
 ════════════════════════════════════════ */
+
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 20px 22px;
+  padding: 20px 24px;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--border-medium);
 }
 
 /* ════════════════════════════════════════
    STATUS PILLS
 ════════════════════════════════════════ */
-.pill {
+
+.status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 10.5px;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.02em;
 }
-.pill::before { content: '●'; font-size: 5px; }
-.pill-active   { color: var(--accent);  background: rgba(110,231,183,0.08); border: 1px solid rgba(110,231,183,0.18); }
-.pill-inactive { color: var(--red);     background: var(--red-dim);          border: 1px solid rgba(248,113,113,0.18); }
-.pill-maint    { color: var(--amber);   background: var(--amber-dim);        border: 1px solid rgba(251,191,36,0.18); }
+
+.status-pill::before { 
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-active { 
+  color: var(--success);  
+  background: var(--success-bg); 
+  border: 1px solid var(--success-border); 
+}
+
+.status-active::before { background: var(--success); }
+
+.status-inactive { 
+  color: var(--danger);     
+  background: var(--danger-bg);          
+  border: 1px solid var(--danger-border); 
+}
+
+.status-inactive::before { background: var(--danger); }
+
+.status-maintenance { 
+  color: var(--warning);   
+  background: var(--warning-bg);        
+  border: 1px solid var(--warning-border); 
+}
+
+.status-maintenance::before { background: var(--warning); }
 
 /* ════════════════════════════════════════
    CAMERA ROWS
 ════════════════════════════════════════ */
+
 .cam-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 8px;
-  transition: border-color 0.15s, background 0.15s;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  transition: all 0.15s ease;
 }
+
 .cam-row:hover {
-  border-color: var(--border-2);
-  background: var(--surface-2);
+  border-color: var(--border-medium);
+  background: var(--bg-card-hover);
+  transform: translateX(4px);
 }
-.cam-thumb {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--surface-3);
-  border: 1px solid var(--border);
+
+.cam-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-glow) 0%, var(--info-bg) 100%);
+  border: 1px solid var(--border-medium);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 20px;
   flex-shrink: 0;
 }
+
+.cam-info { flex: 1; min-width: 0; }
+
 .cam-name {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-1);
-  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
 }
+
 .cam-meta {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-tertiary);
   letter-spacing: 0.02em;
 }
 
 /* ════════════════════════════════════════
    FORM ELEMENTS
 ════════════════════════════════════════ */
+
 .stTextInput input,
 .stNumberInput input {
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border-2) !important;
-  border-radius: 9px !important;
-  color: var(--text-1) !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 13.5px !important;
-  padding: 10px 14px !important;
-  transition: border-color 0.15s, box-shadow 0.15s !important;
+  background: var(--bg-tertiary) !important;
+  border: 1px solid var(--border-medium) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  padding: 12px 16px !important;
+  transition: all 0.15s ease !important;
 }
+
 .stTextInput input:focus,
 .stNumberInput input:focus {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent-dim) !important;
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
   outline: none !important;
 }
-.stTextInput input::placeholder { color: var(--text-3) !important; }
+
+.stTextInput input::placeholder { color: var(--text-muted) !important; }
 
 .stTextInput label,
 .stNumberInput label,
 .stSelectbox label,
 .stFileUploader label {
-  font-family: 'DM Sans', sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   font-size: 11px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.05em !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  color: var(--text-3) !important;
+  color: var(--text-tertiary) !important;
+  margin-bottom: 6px !important;
 }
 
 .stSelectbox > div > div {
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border-2) !important;
-  border-radius: 9px !important;
-  color: var(--text-1) !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 13.5px !important;
+  background: var(--bg-tertiary) !important;
+  border: 1px solid var(--border-medium) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
 }
 
 /* ════════════════════════════════════════
    BUTTONS
 ════════════════════════════════════════ */
+
 .stButton > button {
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border-2) !important;
-  color: var(--text-2) !important;
-  border-radius: 9px !important;
-  font-family: 'DM Sans', sans-serif !important;
+  background: var(--bg-tertiary) !important;
+  border: 1px solid var(--border-medium) !important;
+  color: var(--text-secondary) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: 'Inter', sans-serif !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  padding: 9px 18px !important;
+  padding: 10px 20px !important;
   width: auto !important;
-  transition: background 0.15s, border-color 0.15s, color 0.15s !important;
+  transition: all 0.15s ease !important;
 }
+
 .stButton > button:hover {
-  background: var(--surface-3) !important;
-  border-color: var(--border-3) !important;
-  color: var(--text-1) !important;
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+  transform: translateY(-1px);
 }
+
 .stButton > button:focus {
-  box-shadow: 0 0 0 3px var(--accent-dim) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
   outline: none !important;
 }
-div[data-testid="stButton"] button[kind="primary"],
+
 .stButton > button[kind="primary"] {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #052e16 !important;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--info) 100%) !important;
+  border-color: var(--accent-primary) !important;
+  color: white !important;
   font-weight: 600 !important;
+  box-shadow: var(--shadow-glow);
 }
-div[data-testid="stButton"] button[kind="primary"]:hover,
+
 .stButton > button[kind="primary"]:hover {
-  background: var(--accent-2) !important;
-  border-color: var(--accent-2) !important;
-  box-shadow: 0 0 20px var(--accent-glow) !important;
+  box-shadow: 0 0 30px var(--accent-glow-strong) !important;
+  transform: translateY(-2px) !important;
 }
 
 /* ════════════════════════════════════════
    DATA TABLE
 ════════════════════════════════════════ */
+
 [data-testid="stDataFrame"] {
-  border: 1px solid var(--border) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: var(--radius-lg) !important;
-  background: var(--surface) !important;
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(20px);
   overflow: hidden !important;
 }
+
 [data-testid="stDataFrame"] th {
-  background: var(--surface-2) !important;
-  color: var(--text-3) !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 10px !important;
+  background: var(--bg-tertiary) !important;
+  color: var(--text-tertiary) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.1em !important;
+  letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  border-bottom: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
 }
+
 [data-testid="stDataFrame"] td {
-  background: var(--surface) !important;
-  color: var(--text-2) !important;
-  font-family: 'DM Mono', monospace !important;
+  background: var(--bg-card) !important;
+  color: var(--text-secondary) !important;
+  font-family: 'JetBrains Mono', monospace !important;
   font-size: 12px !important;
-  border-bottom: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
 }
 
 /* ════════════════════════════════════════
    ALERTS
 ════════════════════════════════════════ */
+
 .stAlert {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-left: 2px solid var(--accent) !important;
-  border-radius: var(--radius) !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 12.5px !important;
-  color: var(--text-2) !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 3px solid var(--accent-primary) !important;
+  border-radius: var(--radius-md) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  color: var(--text-secondary) !important;
+  backdrop-filter: blur(20px);
 }
 
 /* ════════════════════════════════════════
    EXPANDERS
 ════════════════════════════════════════ */
+
 [data-testid="stExpander"] {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius) !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  backdrop-filter: blur(20px);
 }
+
 [data-testid="stExpander"] summary {
-  font-family: 'DM Sans', sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   font-size: 13px !important;
-  color: var(--text-2) !important;
+  color: var(--text-secondary) !important;
+  font-weight: 500 !important;
 }
 
 /* ════════════════════════════════════════
    METRIC
 ════════════════════════════════════════ */
+
 [data-testid="stMetric"] {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius) !important;
-  padding: 16px 18px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 16px 20px !important;
+  backdrop-filter: blur(20px);
 }
+
 [data-testid="stMetricLabel"] {
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 10px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
-  color: var(--text-3) !important;
+  letter-spacing: 0.06em !important;
+  color: var(--text-tertiary) !important;
   text-transform: uppercase !important;
 }
+
 [data-testid="stMetricValue"] {
-  font-family: 'DM Serif Display', serif !important;
-  font-size: 30px !important;
-  color: var(--text-1) !important;
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.02em !important;
 }
 
 /* ════════════════════════════════════════
    VIDEO PLACEHOLDER
 ════════════════════════════════════════ */
+
 .vid-ph {
-  background: var(--surface);
-  border: 1px dashed var(--border-2);
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border: 1px dashed var(--border-medium);
   border-radius: var(--radius-lg);
   padding: 80px 40px;
   text-align: center;
-  color: var(--text-3);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.vid-icon { font-size: 32px; margin-bottom: 14px; opacity: 0.15; }
+
+.vid-icon { font-size: 36px; margin-bottom: 16px; opacity: 0.2; }
 
 /* ════════════════════════════════════════
    MISC
 ════════════════════════════════════════ */
+
 .stCaption {
-  font-family: 'DM Mono', monospace !important;
-  font-size: 9.5px !important;
-  color: var(--text-3) !important;
-  letter-spacing: 0.05em !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  letter-spacing: 0.04em !important;
 }
 
 hr {
   border: none !important;
-  border-top: 1px solid var(--border) !important;
-  margin: 20px 0 !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  margin: 24px 0 !important;
+}
+
+/* Chat message styling */
+.stChatMessage {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  backdrop-filter: blur(20px);
 }
 
 </style>
@@ -631,12 +829,22 @@ hr {
 
 PLOT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="#111115",
-    font=dict(family="DM Sans, sans-serif", color="#52525b", size=10),
-    margin=dict(l=8, r=8, t=36, b=8),
-    xaxis=dict(gridcolor="rgba(255,255,255,0.04)", linecolor="rgba(255,255,255,0.06)", zeroline=False, tickfont=dict(color="#52525b")),
-    yaxis=dict(gridcolor="rgba(255,255,255,0.04)", linecolor="rgba(255,255,255,0.06)", zeroline=False, tickfont=dict(color="#52525b")),
-    title_font=dict(family="DM Sans, sans-serif", size=12, color="#71717a"),
+    plot_bgcolor="rgba(18, 18, 26, 0.8)",
+    font=dict(family="Inter, sans-serif", color="#6b6b7b", size=11),
+    margin=dict(l=10, r=10, t=40, b=10),
+    xaxis=dict(
+        gridcolor="rgba(255,255,255,0.04)", 
+        linecolor="rgba(255,255,255,0.06)", 
+        zeroline=False, 
+        tickfont=dict(color="#6b6b7b", size=10)
+    ),
+    yaxis=dict(
+        gridcolor="rgba(255,255,255,0.04)", 
+        linecolor="rgba(255,255,255,0.06)", 
+        zeroline=False, 
+        tickfont=dict(color="#6b6b7b", size=10)
+    ),
+    title_font=dict(family="Inter, sans-serif", size=13, color="#b4b4c0", weight=600),
 )
 
 # ─────────────────────────────────────────────────────────
@@ -685,32 +893,33 @@ def post_form(endpoint, data: dict, files=None):
 
 with st.sidebar:
     st.markdown("""
-    <div class="sb-top">
-        <div class="sb-logo">
-            <div class="sb-logo-icon">⬡</div>
+    <div class="sb-header">
+        <div class="sb-brand">
+            <div class="sb-logo">🎯</div>
             <div>
-                <div class="sb-logo-text">ASSBI</div>
+                <div class="sb-title">ASSBI</div>
+                <div class="sb-subtitle">Surveillance Intelligence</div>
             </div>
         </div>
-        <div class="sb-logo-sub">Surveillance Intelligence</div>
-        <div class="sb-pulse">
-            <div class="sb-pulse-dot"></div>
-            <span class="sb-pulse-text">All systems operational</span>
+        <div class="sb-status">
+            <div class="sb-status-dot"></div>
+            <span class="sb-status-text">All systems operational</span>
         </div>
     </div>
-    <div class="sb-nav-label">Navigation</div>
     """, unsafe_allow_html=True)
+
+    st.markdown('<div class="sb-nav-section">Navigation</div>', unsafe_allow_html=True)
 
     menu = st.radio(
         "nav",
-        ["Dashboard", "Locations", "Points", "Cameras", "Live Feed", "Traffic Logs", "Chatbot Logs"],
+        ["📊 Dashboard", "🌍 Locations", "📍 Points", "📹 Cameras", "📡 Live Feed", "📈 Traffic Logs", "💬 Chatbot"],
         label_visibility="collapsed"
     )
 
-    st.markdown('<div class="sb-nav-label" style="margin-top:12px;">Tools</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-nav-section" style="margin-top:16px;">Tools</div>', unsafe_allow_html=True)
 
-    with st.expander("Backend Probe"):
-        if st.button("Ping API"):
+    with st.expander("🔍 Backend Probe"):
+        if st.button("Ping API", use_container_width=True):
             try:
                 r = requests.get(f"{API_URL}/cameras/", timeout=5)
                 st.success(f"HTTP {r.status_code}")
@@ -723,7 +932,7 @@ with st.sidebar:
 
     st.markdown(f"""
     <div class="sb-footer">
-        <div class="sb-endpoint">{API_URL}</div>
+        <div class="sb-endpoint">API: {API_URL}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -734,13 +943,13 @@ with st.sidebar:
 ts = datetime.datetime.now().strftime("%b %d, %Y  %H:%M")
 
 PAGE_META = {
-    "Dashboard":    ("Dashboard",     "Real-time surveillance overview"),
-    "Locations":    ("Locations",     "Manage cities and street registry"),
-    "Points":       ("Points",        "Configure monitoring points"),
-    "Cameras":      ("Cameras",       "Deploy and manage camera fleet"),
-    "Live Feed":    ("Live Feed",     "YOLO-annotated vehicle detection stream"),
-    "Traffic Logs": ("Traffic Logs",  "Vehicle detection logs and analytics"),
-    "Chatbot Logs": ("Chatbot Logs",  "AI assistant query history and analytics"),
+    "📊 Dashboard":    ("Dashboard",     "Real-time surveillance overview"),
+    "🌍 Locations":    ("Locations",     "Manage cities and street registry"),
+    "📍 Points":       ("Points",        "Configure monitoring points"),
+    "📹 Cameras":      ("Cameras",       "Deploy and manage camera fleet"),
+    "📡 Live Feed":    ("Live Feed",     "YOLO-annotated vehicle detection stream"),
+    "📈 Traffic Logs": ("Traffic Logs",  "Vehicle detection logs and analytics"),
+    "💬 Chatbot":      ("Chatbot",       "AI assistant for data queries"),
 }
 
 title, desc = PAGE_META.get(menu, ("ASSBI", ""))
@@ -762,7 +971,7 @@ st.markdown(f"""
 # DASHBOARD
 # ─────────────────────────────────────────────────────────
 
-if menu == "Dashboard":
+if menu == "📊 Dashboard":
 
     cameras   = fetch("cameras")
     locations = fetch("locations")
@@ -771,42 +980,52 @@ if menu == "Dashboard":
 
     active_c  = len([c for c in cameras if c.get("status") == "active"])
     inactive_c = len([c for c in cameras if c.get("status") == "inactive"])
+    maint_c = len([c for c in cameras if c.get("status") == "maintenance"])
 
     st.markdown(f"""
     <div class="kpi-grid">
         <div class="kpi">
-            <div class="kpi-top">
-                <div class="kpi-icon">◎</div>
-                <span class="kpi-badge kpi-badge-blue">Fleet</span>
+            <div class="kpi-header">
+                <div class="kpi-icon">📹</div>
+                <span class="kpi-badge kpi-badge-info">Fleet</span>
             </div>
-            <div class="kpi-num">{len(cameras)}</div>
+            <div class="kpi-value">{len(cameras)}</div>
             <div class="kpi-label">Total cameras deployed</div>
-            <div class="kpi-glow" style="background:#93c5fd;"></div>
+            <div class="kpi-glow" style="background:#3b82f6;"></div>
         </div>
         <div class="kpi">
-            <div class="kpi-top">
-                <div class="kpi-icon">●</div>
-                <span class="kpi-badge kpi-badge-green">Online</span>
+            <div class="kpi-header">
+                <div class="kpi-icon">🟢</div>
+                <span class="kpi-badge kpi-badge-success">Online</span>
             </div>
-            <div class="kpi-num">{active_c}</div>
+            <div class="kpi-value">{active_c}</div>
             <div class="kpi-label">Active feeds</div>
-            <div class="kpi-glow" style="background:#6ee7b7;"></div>
+            <div class="kpi-glow" style="background:#10b981;"></div>
         </div>
         <div class="kpi">
-            <div class="kpi-top">
-                <div class="kpi-icon">⬡</div>
-                <span class="kpi-badge kpi-badge-amber">Network</span>
+            <div class="kpi-header">
+                <div class="kpi-icon">🌍</div>
+                <span class="kpi-badge kpi-badge-warning">Network</span>
             </div>
-            <div class="kpi-num">{len(cities)}</div>
+            <div class="kpi-value">{len(cities)}</div>
             <div class="kpi-label">Cities monitored</div>
-            <div class="kpi-glow" style="background:#fbbf24;"></div>
+            <div class="kpi-glow" style="background:#f59e0b;"></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-header">
+                <div class="kpi-icon">📍</div>
+                <span class="kpi-badge kpi-badge-info">Points</span>
+            </div>
+            <div class="kpi-value">{len(locations)}</div>
+            <div class="kpi-label">Monitoring points</div>
+            <div class="kpi-glow" style="background:#8b5cf6;"></div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     # ── Charts ──
     if cameras:
-        st.markdown('<div class="sec"><div class="sec-title">Fleet analytics</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header"><div class="section-title">Fleet Analytics</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
         c1, c2 = st.columns(2)
 
@@ -819,12 +1038,12 @@ if menu == "Dashboard":
             fig = go.Figure(go.Bar(
                 x=list(status_counts.keys()),
                 y=list(status_counts.values()),
-                marker_color=["#6ee7b7" if k == "active" else "#f87171" if k == "inactive" else "#fbbf24"
+                marker_color=["#10b981" if k == "active" else "#ef4444" if k == "inactive" else "#f59e0b"
                               for k in status_counts.keys()],
-                marker_line_color="#0c0c0e",
+                marker_line_color="rgba(0,0,0,0.3)",
                 marker_line_width=1,
             ))
-            fig.update_layout(title="Camera status breakdown", **PLOT)
+            fig.update_layout(title="Camera Status Breakdown", **PLOT)
             st.plotly_chart(fig, use_container_width=True)
 
         with c2:
@@ -839,85 +1058,96 @@ if menu == "Dashboard":
                 fig2 = go.Figure(go.Bar(
                     x=list(loc_counts.keys()),
                     y=list(loc_counts.values()),
-                    marker_color="#93c5fd",
-                    marker_line_color="#0c0c0e",
+                    marker_color="#8b5cf6",
+                    marker_line_color="rgba(0,0,0,0.3)",
                     marker_line_width=1,
                 ))
-                fig2.update_layout(title="Cameras per location", **PLOT)
+                fig2.update_layout(title="Cameras per Location", **PLOT)
                 st.plotly_chart(fig2, use_container_width=True)
 
     # ── Quick stats row ──
-    st.markdown('<div class="sec"><div class="sec-title">Infrastructure</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Infrastructure</div><div class="section-line"></div></div>', unsafe_allow_html=True)
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Cities",    len(cities))
-    m2.metric("Streets",   len(streets))
-    m3.metric("Locations", len(locations))
-    m4.metric("Inactive",  inactive_c)
+    m1.metric("🌍 Cities", len(cities))
+    m2.metric("🛣️ Streets", len(streets))
+    m3.metric("📍 Locations", len(locations))
+    m4.metric("⚠️ Inactive", inactive_c)
 
 # ─────────────────────────────────────────────────────────
 # LOCATIONS  (cities + streets)
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Locations":
+elif menu == "🌍 Locations":
 
-    st.markdown('<div class="sec"><div class="sec-title">Register city</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Register City</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     with st.form("city_form", clear_on_submit=True):
-        city_name = st.text_input("City name")
-        submitted = st.form_submit_button("Add City", type="primary")
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            city_name = st.text_input("City name", placeholder="e.g. Tashkent")
+        with col2:
+            st.markdown("<div style='padding-top:24px;'></div>", unsafe_allow_html=True)
+            submitted = st.form_submit_button("Add City", type="primary", use_container_width=True)
+        
         if submitted:
             if not city_name.strip():
                 st.warning("City name is required.")
             else:
                 res = post_query("cities", {"name": city_name.strip()})
                 if res and res.status_code in [200, 201]:
-                    st.success(f"'{city_name}' registered.")
+                    st.success(f"✅ '{city_name}' registered successfully.")
                     st.rerun()
                 elif res:
                     st.error(f"[{res.status_code}] {res.text}")
 
-    st.markdown('<div class="sec"><div class="sec-title">Register street</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Register Street</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     cities   = fetch("cities")
     city_map = {c["name"]: c["city_id"] for c in cities} if cities else {}
 
     if not city_map:
-        st.warning("No cities yet — register one above first.")
+        st.info("No cities yet — register one above first.")
     else:
         with st.form("street_form", clear_on_submit=True):
-            street_name   = st.text_input("Street name")
-            selected_city = st.selectbox("City", list(city_map.keys()))
-            submitted = st.form_submit_button("Add Street", type="primary")
+            col1, col2, col3 = st.columns([2, 2, 1])
+            with col1:
+                street_name = st.text_input("Street name", placeholder="e.g. Amir Temur St.")
+            with col2:
+                selected_city = st.selectbox("City", list(city_map.keys()))
+            with col3:
+                st.markdown("<div style='padding-top:24px;'></div>", unsafe_allow_html=True)
+                submitted = st.form_submit_button("Add Street", type="primary", use_container_width=True)
+            
             if submitted:
                 if not street_name.strip():
                     st.warning("Street name is required.")
                 else:
                     res = post_query("streets", {
-                        "name":    street_name.strip(),
+                        "name": street_name.strip(),
                         "city_id": city_map[selected_city]
                     })
                     if res and res.status_code in [200, 201]:
-                        st.success(f"'{street_name}' registered.")
+                        st.success(f"✅ '{street_name}' registered successfully.")
                         st.rerun()
                     elif res:
                         st.error(f"[{res.status_code}] {res.text}")
 
-    st.markdown('<div class="sec"><div class="sec-title">Directory</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Directory</div><div class="section-line"></div></div>', unsafe_allow_html=True)
     c1, c2 = st.columns(2)
     with c1:
-        st.caption("CITIES")
+        st.caption("🌍 CITIES")
         st.dataframe(pd.DataFrame(fetch("cities")), use_container_width=True, hide_index=True)
     with c2:
-        st.caption("STREETS")
+        st.caption("🛣️ STREETS")
         st.dataframe(pd.DataFrame(fetch("streets")), use_container_width=True, hide_index=True)
 
 # ─────────────────────────────────────────────────────────
 # POINTS  (locations)
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Points":
+elif menu == "📍 Points":
 
-    st.markdown('<div class="sec"><div class="sec-title">Add monitoring point</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Add Monitoring Point</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     streets    = fetch("streets")
     street_map = {s["name"]: s["street_id"] for s in streets} if streets else {}
@@ -926,24 +1156,30 @@ elif menu == "Points":
         st.warning("No streets found — add streets first in Locations.")
     else:
         with st.form("loc_form", clear_on_submit=True):
-            loc_name   = st.text_input("Point name")
-            sel_street = st.selectbox("Street", list(street_map.keys()))
-            submitted  = st.form_submit_button("Add Point", type="primary")
+            col1, col2, col3 = st.columns([2, 2, 1])
+            with col1:
+                loc_name = st.text_input("Point name", placeholder="e.g. Intersection A")
+            with col2:
+                sel_street = st.selectbox("Street", list(street_map.keys()))
+            with col3:
+                st.markdown("<div style='padding-top:24px;'></div>", unsafe_allow_html=True)
+                submitted = st.form_submit_button("Add Point", type="primary", use_container_width=True)
+            
             if submitted:
                 if not loc_name.strip():
                     st.warning("Name required.")
                 else:
                     res = post_form("locations", {
-                        "name":      loc_name.strip(),
+                        "name": loc_name.strip(),
                         "street_id": street_map[sel_street],
                     })
                     if res and res.status_code in [200, 201]:
-                        st.success(f"'{loc_name}' added.")
+                        st.success(f"✅ '{loc_name}' added successfully.")
                         st.rerun()
                     elif res:
                         st.error(f"[{res.status_code}] {res.text}")
 
-    st.markdown('<div class="sec"><div class="sec-title">All points</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">All Points</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     locations = fetch("locations")
     if not locations:
@@ -952,27 +1188,31 @@ elif menu == "Points":
         df = pd.DataFrame(locations)
         st.dataframe(df, use_container_width=True, hide_index=True)
 
-        st.markdown('<div class="sec"><div class="sec-title">Remove point</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header"><div class="section-title">Remove Point</div><div class="section-line"></div></div>', unsafe_allow_html=True)
         loc_del_map = {f"{l['name']} (ID:{l['location_id']})": l["location_id"] for l in locations}
-        sel_del = st.selectbox("Select point to delete", list(loc_del_map.keys()), key="del_loc")
-        if st.button("Delete Point", key="del_loc_btn"):
-            try:
-                r = requests.delete(f"{API_URL}/locations/{loc_del_map[sel_del]}/", timeout=5)
-                if r.status_code in [200, 204]:
-                    st.success("Point removed.")
-                    st.rerun()
-                else:
-                    st.error(f"[{r.status_code}] {r.text}")
-            except Exception as e:
-                st.error(str(e))
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            sel_del = st.selectbox("Select point to delete", list(loc_del_map.keys()), key="del_loc")
+        with col2:
+            st.markdown("<div style='padding-top:24px;'></div>", unsafe_allow_html=True)
+            if st.button("Delete", key="del_loc_btn", type="primary", use_container_width=True):
+                try:
+                    r = requests.delete(f"{API_URL}/locations/{loc_del_map[sel_del]}/", timeout=5)
+                    if r.status_code in [200, 204]:
+                        st.success("Point removed.")
+                        st.rerun()
+                    else:
+                        st.error(f"[{r.status_code}] {r.text}")
+                except Exception as e:
+                    st.error(str(e))
 
 # ─────────────────────────────────────────────────────────
 # CAMERAS
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Cameras":
+elif menu == "📹 Cameras":
 
-    st.markdown('<div class="sec"><div class="sec-title">Deploy camera</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Deploy Camera</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     locations = fetch("locations")
     l_opts    = {f"{l['name']} (ID:{l['location_id']})": l["location_id"] for l in locations} if locations else {}
@@ -981,14 +1221,24 @@ elif menu == "Cameras":
         st.warning("No locations — add monitoring points first.")
     else:
         with st.form("cam_form", clear_on_submit=True):
-            cam_name  = st.text_input("Camera name")
-            sel_loc   = st.selectbox("Location", list(l_opts.keys()))
-            c1, c2    = st.columns(2)
-            with c1:
+            col1, col2 = st.columns(2)
+            with col1:
+                cam_name = st.text_input("Camera name", placeholder="e.g. CAM-001")
                 status = st.selectbox("Status", ["active", "inactive", "maintenance"])
-            with c2:
-                video_url = st.text_input("Stream URL (RTSP / HTTP / YouTube)")
-            uploaded  = st.file_uploader("Upload MP4 (optional)", type=["mp4"])
+            with col2:
+                sel_loc = st.selectbox("Location", list(l_opts.keys()))
+                video_url = st.text_input("Stream URL (RTSP / HTTP / YouTube)", placeholder="rtsp://...")
+            
+            line_y = st.slider(
+                "Detection Line Y Position",
+                min_value=50,
+                max_value=600,
+                value=220,
+                step=10,
+                help="Vertical position of the counting line (0=top, 600=bottom). Adjust based on your camera angle."
+            )
+            
+            uploaded = st.file_uploader("Upload MP4 (optional)", type=["mp4"])
             submitted = st.form_submit_button("Deploy Camera", type="primary")
 
             if submitted:
@@ -998,8 +1248,9 @@ elif menu == "Cameras":
                     form_data = {
                         "camera_name": cam_name.strip(),
                         "location_id": l_opts[sel_loc],
-                        "status":      status,
-                        "video_url":   video_url or "",
+                        "status": status,
+                        "video_url": video_url or "",
+                        "line_y": str(line_y),
                     }
                     files = None
                     if uploaded:
@@ -1007,65 +1258,60 @@ elif menu == "Cameras":
 
                     res = post_form("cameras", form_data, files=files)
                     if res and res.status_code in [200, 201]:
-                        st.success("Camera deployed.")
+                        st.success("✅ Camera deployed successfully.")
                         st.rerun()
                     elif res:
                         st.error(f"[{res.status_code}] {res.text}")
 
-    st.markdown('<div class="sec"><div class="sec-title">Camera fleet</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Camera Fleet</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     cameras = fetch("cameras")
     if not cameras:
         st.info("No cameras deployed.")
     else:
         for cam in cameras:
-            s  = cam.get("status", "unknown")
-            pc = {"active": "pill-active", "inactive": "pill-inactive", "maintenance": "pill-maint"}.get(s, "pill-maint")
+            s = cam.get("status", "unknown")
+            pc = {"active": "status-active", "inactive": "status-inactive", "maintenance": "status-maintenance"}.get(s, "status-maintenance")
             src = cam.get("video_url") or cam.get("video_file") or "—"
+            line_y_val = cam.get("line_y", 220) or 220
             st.markdown(f"""
             <div class="cam-row">
-                <div class="cam-thumb">◎</div>
-                <div style="flex:1; min-width:0;">
+                <div class="cam-icon">📹</div>
+                <div class="cam-info">
                     <div class="cam-name">{cam.get('camera_name', 'Unknown')}</div>
-                    <div class="cam-meta">cam·{cam.get('camera_id','—')} &nbsp;/&nbsp; loc·{cam.get('location_id','—')} &nbsp;/&nbsp; {src}</div>
+                    <div class="cam-meta">ID: {cam.get('camera_id','—')} · Location: {cam.get('location_id','—')} · Line Y: {line_y_val} · Source: {src}</div>
                 </div>
-                <span class="pill {pc}">{s}</span>
+                <span class="status-pill {pc}">{s}</span>
             </div>
             """, unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────────────
 # LIVE FEED
-# ── FIXED: uses WebSocket /ws/stream/{id} instead of
-#    plain MJPEG so YOLO-annotated frames + vehicle counts
-#    are received and displayed correctly.
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Live Feed":
+elif menu == "📡 Live Feed":
 
     cameras = fetch("cameras")
     if not cameras:
         st.warning("No cameras deployed.")
         st.stop()
 
-    cam_map  = {f"CAM·{c['camera_id']}  {c.get('camera_name', '')}": c for c in cameras}
+    cam_map = {f"CAM·{c['camera_id']}  {c.get('camera_name', '')}": c for c in cameras}
     sel_name = st.selectbox("Select camera", list(cam_map.keys()))
-    cam      = cam_map[sel_name]
-    cam_id   = cam["camera_id"]
-    source   = cam.get("video_url") or cam.get("video_file")
+    cam = cam_map[sel_name]
+    cam_id = cam["camera_id"]
+    source = cam.get("video_url") or cam.get("video_file")
 
     st.caption(
-        f"source: {source or 'not configured'}   ·   "
-        f"status: {cam.get('status','—')}   ·   "
-        f"location_id: {cam.get('location_id','—')}"
+        f"Source: {source or 'not configured'} · Status: {cam.get('status','—')} · Location ID: {cam.get('location_id','—')}"
     )
 
     if not source:
         st.error("Camera source not configured — set a URL or upload an MP4 in the Cameras page.")
         st.stop()
 
-    # Derive WebSocket base URL from the HTTP API_URL
     ws_base = API_URL.replace("https://", "wss://").replace("http://", "ws://")
-    ws_url  = f"{ws_base}/ws/stream/{cam_id}"
+    ws_url = f"{ws_base}/ws/stream/{cam_id}"
 
     col_b1, col_b2, _ = st.columns([1, 1, 5])
     with col_b1:
@@ -1079,17 +1325,14 @@ elif menu == "Live Feed":
         st.session_state.stream_cam_id = None
 
     if show:
-        st.session_state.show_stream   = True
+        st.session_state.show_stream = True
         st.session_state.stream_cam_id = cam_id
     if hide:
-        st.session_state.show_stream   = False
+        st.session_state.show_stream = False
         st.session_state.stream_cam_id = None
 
     if st.session_state.show_stream and st.session_state.stream_cam_id == cam_id:
 
-        # ── Embedded HTML component that owns the WebSocket lifecycle.
-        #    The backend sends JSON: { frame: "<base64 jpeg>", counts: {car:N,...}, total: N }
-        #    We render the annotated frame as a data-URI and overlay the vehicle counts.
         st.components.v1.html(f"""
 <!DOCTYPE html>
 <html>
@@ -1099,100 +1342,96 @@ elif menu == "Live Feed":
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     background: transparent;
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    color: #fafafa;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #ffffff;
   }}
 
-  /* ── wrapper ── */
   #wrapper {{
     position: relative;
     width: 100%;
-    background: #111115;
+    background: #12121a;
     border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 12px;
+    border-radius: 16px;
     overflow: hidden;
-    min-height: 360px;
+    min-height: 400px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
   }}
 
-  /* ── frame image ── */
   #feed {{
     width: 100%;
     display: block;
-    border-radius: 12px;
+    border-radius: 16px;
   }}
 
-  /* ── placeholder shown before first frame ── */
   #placeholder {{
     width: 100%;
-    min-height: 360px;
+    min-height: 400px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #3f3f46;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    color: #6b6b7b;
+    font-size: 12px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    gap: 14px;
+    gap: 16px;
   }}
-  #placeholder .icon {{ font-size: 32px; opacity: 0.15; }}
+  #placeholder .icon {{ font-size: 36px; opacity: 0.2; }}
 
-  /* ── vehicle count overlay (top-left) ── */
   #overlay {{
     position: absolute;
-    top: 14px;
-    left: 14px;
+    top: 16px;
+    left: 16px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     pointer-events: none;
   }}
   .chip {{
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(0,0,0,0.72);
-    border: 1px solid rgba(110,231,183,0.25);
-    border-radius: 8px;
-    padding: 6px 12px;
+    background: rgba(0,0,0,0.75);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 10px;
+    padding: 8px 14px;
     font-size: 12px;
     font-weight: 500;
-    color: #6ee7b7;
-    backdrop-filter: blur(8px);
+    color: #a78bfa;
+    backdrop-filter: blur(10px);
     white-space: nowrap;
   }}
-  .chip .lbl {{ color: #a1a1aa; font-weight: 400; font-size: 11px; }}
-  .chip .num {{ font-variant-numeric: tabular-nums; font-size: 14px; }}
+  .chip .lbl {{ color: #b4b4c0; font-weight: 400; font-size: 11px; }}
+  .chip .num {{ font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; }}
 
-  /* ── status bar (bottom) ── */
   #statusbar {{
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0,0,0,0.65);
     border-top: 1px solid rgba(255,255,255,0.06);
-    padding: 7px 14px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 10px;
-    color: #52525b;
-    backdrop-filter: blur(4px);
-    font-family: 'DM Mono', monospace;
+    gap: 12px;
+    font-size: 11px;
+    color: #6b6b7b;
+    backdrop-filter: blur(6px);
+    font-family: 'JetBrains Mono', monospace;
   }}
   #dot {{
-    width: 6px; height: 6px;
+    width: 7px; height: 7px;
     border-radius: 50%;
-    background: #52525b;
+    background: #6b6b7b;
     flex-shrink: 0;
     transition: background 0.3s;
   }}
   #dot.live {{
-    background: #6ee7b7;
+    background: #10b981;
     animation: blink 2s ease-in-out infinite;
   }}
   @keyframes blink {{
-    0%,100% {{ opacity:1; box-shadow: 0 0 0 0 rgba(110,231,183,0.4); }}
-    50%      {{ opacity:.7; box-shadow: 0 0 0 4px rgba(110,231,183,0); }}
+    0%,100% {{ opacity:1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }}
+    50%      {{ opacity:.8; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }}
   }}
   #fps {{ margin-left: auto; }}
 </style>
@@ -1200,7 +1439,7 @@ elif menu == "Live Feed":
 <body>
 <div id="wrapper">
   <div id="placeholder">
-    <div class="icon">▶</div>
+    <div class="icon">📡</div>
     Connecting to detection stream…
   </div>
   <img id="feed" style="display:none;" alt="YOLO stream" />
@@ -1223,13 +1462,9 @@ elif menu == "Live Feed":
 
   let frameCount = 0, lastTick = Date.now(), ws = null, retryTimer = null;
 
-  /* ── build vehicle count chips ── */
   function renderCounts(counts, total) {{
     overlay.innerHTML = '';
 
-
-
-    // per-class chips (skip zeroes)
     if (counts && typeof counts === 'object') {{
       for (const [cls, n] of Object.entries(counts)) {{
         if (!n) continue;
@@ -1241,7 +1476,6 @@ elif menu == "Live Feed":
     }}
   }}
 
-  /* ── fps counter ── */
   function tick() {{
     frameCount++;
     const now = Date.now();
@@ -1252,7 +1486,6 @@ elif menu == "Live Feed":
     }}
   }}
 
-  /* ── WebSocket connect (with auto-retry) ── */
   function connect() {{
     if (ws) {{ try {{ ws.close(); }} catch(_) {{}} }}
 
@@ -1267,9 +1500,8 @@ elif menu == "Live Feed":
     ws.onmessage = (evt) => {{
       let data;
       try {{ data = JSON.parse(evt.data); }}
-      catch {{ return; }}   // ignore non-JSON (e.g. ping frames)
+      catch {{ return; }}
 
-      /* show annotated frame */
       if (data.frame) {{
         feed.src = 'data:image/jpeg;base64,' + data.frame;
         if (ph.style.display !== 'none') {{
@@ -1278,7 +1510,6 @@ elif menu == "Live Feed":
         }}
       }}
 
-      /* vehicle counts */
       renderCounts(data.counts ?? {{}}, data.total ?? 0);
       tick();
     }};
@@ -1292,7 +1523,6 @@ elif menu == "Live Feed":
       dot.classList.remove('live');
       statusEl.textContent = 'Disconnected (code ' + evt.code + ') — reconnecting in 3 s…';
       fpsEl.textContent = '';
-      // auto-reconnect after 3 s
       retryTimer = setTimeout(connect, 3000);
     }};
   }}
@@ -1301,14 +1531,14 @@ elif menu == "Live Feed":
 </script>
 </body>
 </html>
-""", height=520, scrolling=False)
+""", height=560, scrolling=False)
 
-        st.caption(f"WebSocket stream · {ws_url}  ·  YOLO vehicle detection active")
+        st.caption(f"WebSocket stream · {ws_url} · YOLO vehicle detection active")
 
     else:
         st.markdown("""
         <div class="vid-ph">
-            <div class="vid-icon">▶</div>
+            <div class="vid-icon">📡</div>
             Select a camera and press Show Stream
         </div>
         """, unsafe_allow_html=True)
@@ -1317,12 +1547,11 @@ elif menu == "Live Feed":
 # TRAFFIC LOGS
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Traffic Logs":
+elif menu == "📈 Traffic Logs":
 
     cameras = fetch("cameras")
     cam_id_map = {f"CAM·{c['camera_id']}  {c.get('camera_name', '')}": c["camera_id"] for c in cameras} if cameras else {}
 
-    # ── KPI summary ──
     stats_raw = fetch("traffic-logs/stats/total-cars")
     stats_data = stats_raw.get("data", []) if isinstance(stats_raw, dict) else []
     total_cars_all = sum(r.get("total_cars") or 0 for r in stats_data)
@@ -1333,55 +1562,53 @@ elif menu == "Traffic Logs":
     st.markdown(f"""
     <div class="kpi-grid">
         <div class="kpi">
-            <div class="kpi-top">
+            <div class="kpi-header">
                 <div class="kpi-icon">🚗</div>
-                <span class="kpi-badge kpi-badge-green">All time</span>
+                <span class="kpi-badge kpi-badge-success">All time</span>
             </div>
-            <div class="kpi-num">{total_cars_all:,}</div>
+            <div class="kpi-value">{total_cars_all:,}</div>
             <div class="kpi-label">Total cars detected</div>
-            <div class="kpi-glow" style="background:#6ee7b7;"></div>
+            <div class="kpi-glow" style="background:#10b981;"></div>
         </div>
         <div class="kpi">
-            <div class="kpi-top">
+            <div class="kpi-header">
                 <div class="kpi-icon">📋</div>
-                <span class="kpi-badge kpi-badge-blue">Records</span>
+                <span class="kpi-badge kpi-badge-info">Records</span>
             </div>
-            <div class="kpi-num">{len(logs_list)}</div>
+            <div class="kpi-value">{len(logs_list)}</div>
             <div class="kpi-label">Log entries (last 100)</div>
-            <div class="kpi-glow" style="background:#93c5fd;"></div>
+            <div class="kpi-glow" style="background:#3b82f6;"></div>
         </div>
         <div class="kpi">
-            <div class="kpi-top">
-                <div class="kpi-icon">◎</div>
-                <span class="kpi-badge kpi-badge-amber">Cameras</span>
+            <div class="kpi-header">
+                <div class="kpi-icon">📹</div>
+                <span class="kpi-badge kpi-badge-warning">Cameras</span>
             </div>
-            <div class="kpi-num">{len(stats_data)}</div>
+            <div class="kpi-value">{len(stats_data)}</div>
             <div class="kpi-label">Cameras with detections</div>
-            <div class="kpi-glow" style="background:#fbbf24;"></div>
+            <div class="kpi-glow" style="background:#f59e0b;"></div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    # ── Cars per camera chart ──
     if stats_data:
-        st.markdown('<div class="sec"><div class="sec-title">Cars per camera</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header"><div class="section-title">Cars per Camera</div><div class="section-line"></div></div>', unsafe_allow_html=True)
         cam_name_map = {c["camera_id"]: c.get("camera_name", f"CAM·{c['camera_id']}") for c in cameras} if cameras else {}
         labels = [cam_name_map.get(r["camera_id"], f"CAM·{r['camera_id']}") for r in stats_data]
         values = [r.get("total_cars") or 0 for r in stats_data]
         fig_cars = go.Figure(go.Bar(
             x=labels,
             y=values,
-            marker_color="#6ee7b7",
-            marker_line_color="#0c0c0e",
+            marker_color="#8b5cf6",
+            marker_line_color="rgba(0,0,0,0.3)",
             marker_line_width=1,
         ))
-        fig_cars.update_layout(title="Total cars detected per camera", **PLOT)
+        fig_cars.update_layout(title="Total Cars Detected per Camera", **PLOT)
         st.plotly_chart(fig_cars, use_container_width=True)
 
-    # ── Filter & browse logs ──
-    st.markdown('<div class="sec"><div class="sec-title">Browse logs</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Browse Logs</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
-    f1, f2, f3 = st.columns([2, 2, 2])
+    f1, f2, f3 = st.columns(3)
     with f1:
         sel_cam_filter = st.selectbox("Filter by camera", ["All cameras"] + list(cam_id_map.keys()), key="tl_cam_filter")
     with f2:
@@ -1389,7 +1616,6 @@ elif menu == "Traffic Logs":
     with f3:
         to_dt = st.date_input("To date", value=None, key="tl_to")
 
-    # Build filtered fetch params
     params = {}
     if sel_cam_filter != "All cameras":
         params["camera_id"] = cam_id_map[sel_cam_filter]
@@ -1411,9 +1637,8 @@ elif menu == "Traffic Logs":
         df_logs = pd.DataFrame(filtered_logs)
         st.dataframe(df_logs, use_container_width=True, hide_index=True)
 
-        # ── Cars over time chart (if timestamp present) ──
         if "timestamp" in df_logs.columns and "cars_count" in df_logs.columns:
-            st.markdown('<div class="sec"><div class="sec-title">Detection timeline</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header"><div class="section-title">Detection Timeline</div><div class="section-line"></div></div>', unsafe_allow_html=True)
             df_t = df_logs.copy()
             df_t["timestamp"] = pd.to_datetime(df_t["timestamp"], errors="coerce")
             df_t = df_t.dropna(subset=["timestamp"]).sort_values("timestamp")
@@ -1421,28 +1646,33 @@ elif menu == "Traffic Logs":
                 x=df_t["timestamp"],
                 y=df_t["cars_count"],
                 mode="lines+markers",
-                line=dict(color="#6ee7b7", width=1.5),
-                marker=dict(color="#6ee7b7", size=4),
+                line=dict(color="#8b5cf6", width=2),
+                marker=dict(color="#8b5cf6", size=5),
                 fill="tozeroy",
-                fillcolor="rgba(110,231,183,0.05)",
+                fillcolor="rgba(139, 92, 246, 0.08)",
             ))
-            fig_t.update_layout(title="Cars detected over time", **PLOT)
+            fig_t.update_layout(title="Cars Detected Over Time", **PLOT)
             st.plotly_chart(fig_t, use_container_width=True)
 
-    # ── Create log entry ──
-    st.markdown('<div class="sec"><div class="sec-title">Create log entry</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Create Log Entry</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
     if not cam_id_map:
         st.warning("No cameras found — deploy a camera first.")
     else:
         with st.form("tl_create_form", clear_on_submit=True):
-            tl_cam     = st.selectbox("Camera", list(cam_id_map.keys()), key="tl_create_cam")
-            tl_cars    = st.number_input("Cars count", min_value=0, step=1, key="tl_cars")
-            tl_ts      = st.text_input("Timestamp (ISO, leave blank for now)", placeholder="2024-01-15T14:30:00", key="tl_ts")
-            tl_submit  = st.form_submit_button("Create Log", type="primary")
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                tl_cam = st.selectbox("Camera", list(cam_id_map.keys()), key="tl_create_cam")
+            with col2:
+                tl_cars = st.number_input("Cars count", min_value=0, step=1, key="tl_cars")
+            with col3:
+                tl_ts = st.text_input("Timestamp (ISO, leave blank for now)", placeholder="2024-01-15T14:30:00", key="tl_ts")
+            
+            tl_submit = st.form_submit_button("Create Log", type="primary")
+            
             if tl_submit:
                 payload = {
-                    "camera_id":  cam_id_map[tl_cam],
+                    "camera_id": cam_id_map[tl_cam],
                     "cars_count": int(tl_cars),
                 }
                 if tl_ts.strip():
@@ -1450,40 +1680,40 @@ elif menu == "Traffic Logs":
                 try:
                     res = requests.post(f"{API_URL}/traffic-logs/", json=payload, timeout=10)
                     if res.status_code in [200, 201]:
-                        st.success("Log entry created.")
+                        st.success("✅ Log entry created successfully.")
                         st.rerun()
                     else:
                         st.error(f"[{res.status_code}] {res.text}")
                 except Exception as e:
                     st.error(str(e))
 
-    # ── Delete log entry ──
     if filtered_logs:
-        st.markdown('<div class="sec"><div class="sec-title">Delete log entry</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header"><div class="section-title">Delete Log Entry</div><div class="section-line"></div></div>', unsafe_allow_html=True)
         del_map = {f"ID:{l['logs_id']}  cam·{l.get('camera_id','?')}  {l.get('timestamp','')[:16]}": l["logs_id"] for l in filtered_logs}
-        sel_del = st.selectbox("Select entry to delete", list(del_map.keys()), key="tl_del_sel")
-        if st.button("Delete Entry", key="tl_del_btn"):
-            try:
-                r = requests.delete(f"{API_URL}/traffic-logs/{del_map[sel_del]}/", timeout=5)
-                if r.status_code in [200, 204]:
-                    st.success("Log entry deleted.")
-                    st.rerun()
-                else:
-                    st.error(f"[{r.status_code}] {r.text}")
-            except Exception as e:
-                st.error(str(e))
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            sel_del = st.selectbox("Select entry to delete", list(del_map.keys()), key="tl_del_sel")
+        with col2:
+            st.markdown("<div style='padding-top:24px;'></div>", unsafe_allow_html=True)
+            if st.button("Delete", key="tl_del_btn", type="primary", use_container_width=True):
+                try:
+                    r = requests.delete(f"{API_URL}/traffic-logs/{del_map[sel_del]}/", timeout=5)
+                    if r.status_code in [200, 204]:
+                        st.success("Log entry deleted.")
+                        st.rerun()
+                    else:
+                        st.error(f"[{r.status_code}] {r.text}")
+                except Exception as e:
+                    st.error(str(e))
 
 # ─────────────────────────────────────────────────────────
-# CHATBOT  — AI data analyst (no API key needed)
-# Fetches live backend data and sends it as context to the
-# Claude API so the AI can answer questions about YOUR data.
+# CHATBOT
 # ─────────────────────────────────────────────────────────
 
-elif menu == "Chatbot Logs":
+elif menu == "💬 Chatbot":
 
     import json as _json
 
-    # ── session state ──
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
 
@@ -1493,14 +1723,12 @@ elif menu == "Chatbot Logs":
             st.session_state.chat_history = []
             st.rerun()
 
-    st.markdown('<div class="sec"><div class="sec-title">Ask about your data</div><div class="sec-line"></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"><div class="section-title">Ask About Your Data</div><div class="section-line"></div></div>', unsafe_allow_html=True)
 
-    # ── render history ──
     for msg in st.session_state.chat_history:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    # ── input ──
     user_input = st.chat_input("e.g. Which camera detected the most cars? Any inactive cameras?")
 
     if user_input:
@@ -1511,7 +1739,6 @@ elif menu == "Chatbot Logs":
         with st.chat_message("assistant"):
             with st.spinner("Fetching your data…"):
 
-                # ── pull all live data from your backend ──
                 try:
                     cameras_data   = fetch("cameras")   or []
                     locations_data = fetch("locations") or []
@@ -1523,7 +1750,6 @@ elif menu == "Chatbot Logs":
                 except Exception:
                     cameras_data = locations_data = streets_data = cities_data = logs_data = stats_data = []
 
-                # ── build a compact data snapshot to inject as system context ──
                 data_context = f"""
 You are ASSBI Data Analyst. You ONLY analyze the surveillance data provided below.
 Do not invent numbers. If data is empty, say so clearly.
@@ -1550,7 +1776,6 @@ CARS TOTAL PER CAMERA:
 {_json.dumps(stats_data, default=str, indent=2)[:1000]}
 """.strip()
 
-                # ── send to Anthropic ──
                 try:
                     api_resp = requests.post(
                         f"{API_URL}/ai/chat",

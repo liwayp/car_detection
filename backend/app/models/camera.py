@@ -47,6 +47,8 @@ class Camera(Base):
 
     video_file = Column(String(500), nullable=True)
 
+    line_y = Column(Integer, default=220, nullable=True)
+
     ai_model_version = Column(String(100), nullable=True)
 
     installed_at = Column(DateTime(timezone=True), server_default=func.now())
